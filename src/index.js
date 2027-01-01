@@ -8,8 +8,7 @@
 
 'use strict';
 
-import React from "react";
-import ReactDOM from "react-dom";
+import { createRoot } from 'react-dom/client';
 import Header from "./Component/Header";
 
 import App from "./Component/App";
@@ -26,12 +25,8 @@ if ((hash > 0) && (hash <= INDEX)) {
 
 INDEX--; // Real array index.
 
-ReactDOM.render(
-    <App index={INDEX} data={DATA} />,
-    document.getElementById('container')
-);
+const root = createRoot(document.getElementById('container'));
+root.render(<App index={INDEX} data={DATA} />);
 
-ReactDOM.render(
-    <Header index={INDEX} max={DATA.length - 1} />,
-    document.getElementById('header')
-);
+const header = createRoot(document.getElementById('header'));
+header.render(<Header index={INDEX} max={DATA.length - 1} />);
