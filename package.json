@@ -4,7 +4,7 @@
   "description": "Application that offers to play arrow words in Kabyle language.",
   "private": true,
   "scripts": {
-    "build": "webpack --config webpack.prod.js",
+    "build": "cross-env NODE_ENV=production webpack --config webpack.prod.js",
     "build:dev": "webpack --config webpack.dev.js",
     "start:dev": "webpack-dev-server --open --config webpack.dev.js",
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -25,9 +25,9 @@
     "@babel/core": "^8.1.9",
     "@babel/preset-env": "^8.1.5",
     "@babel/preset-react": "^8.1.5",
-    "babel-cli": "^6.26.0",
     "babel-loader": "^10.1.1",
     "clean-webpack-plugin": "^4.0.0",
+    "cross-env": "^10.1.0",
     "css-loader": "^7.1.5",
     "css-minimizer-webpack-plugin": "^5.0.1",
     "mini-css-extract-plugin": "^2.10.2",
