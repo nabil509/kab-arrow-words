@@ -12,6 +12,7 @@ import { createRoot } from 'react-dom/client';
 import Header from "./Component/Header";
 
 import App from "./Component/App";
+import GridEditor from "./Component/GridEditor";
 import DATA from "./data";
 
 import './app.css';
@@ -26,7 +27,15 @@ if ((hash > 0) && (hash <= INDEX)) {
 INDEX--; // Real array index.
 
 const root = createRoot(document.getElementById('container'));
-root.render(<App index={INDEX} data={DATA} />);
+const isEditor = window.location.search.indexOf('editor=1') !== -1;
+
+document.getElementById('container').classList.toggle('editor-mode', isEditor);
+
+root.render(isEditor ?
+    <GridEditor /> :
+    <App index={INDEX} data={DATA} />);
 
 const header = createRoot(document.getElementById('header'));
-header.render(<Header index={INDEX} max={DATA.length - 1} />);
+header.render(isEditor ?
+    <span><h3>Amaẓrag n yiẓikiyen</h3></span> :
+    <Header index={INDEX} max={DATA.length - 1} />);

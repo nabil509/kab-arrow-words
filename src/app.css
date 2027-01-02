@@ -43,6 +43,11 @@ body {
     padding: 10px;
 }
 
+#container.editor-mode {
+    max-width: 900px;
+    width: calc(100% - 20px);
+}
+
 .app .actions {
     display: table;
     margin: 0 auto 10px auto;
@@ -321,6 +326,249 @@ button.general:disabled {
     font-size: 0.75em;
 }
 
+.grid-editor {
+    color: #333;
+}
+
+.editor-toolbar,
+.editor-type,
+.editor-definitions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.editor-toolbar {
+    justify-content: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #bbb;
+}
+
+.editor-toolbar button,
+.editor-type button,
+.editor-definition-row button,
+.editor-definitions > button,
+.editor-output button {
+    padding: 6px 9px;
+    border: 1px solid #566963;
+    background: #768d87;
+    color: #fff;
+    cursor: pointer;
+}
+
+.editor-toolbar button:hover,
+.editor-type button:hover,
+.editor-definition-row button:hover,
+.editor-definitions > button:hover,
+.editor-output button:hover,
+.editor-type button.active {
+    background: #5f5f5f;
+}
+
+.editor-toolbar .editor-export {
+    background: #356a64;
+}
+
+.editor-workspace {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    overflow-x: auto;
+}
+
+.editor-sidebar {
+    width: 50%;
+    min-width: 350px;
+    max-width: 50%;
+    flex: 0 1 50%;
+}
+
+.editor-grid {
+    display: grid;
+    flex: 0 0 auto;
+    border-top: 1px solid #777;
+    border-left: 1px solid #777;
+}
+
+.editor-cell {
+    width: 54px;
+    height: 54px;
+    padding: 2px;
+    border: 0;
+    border-right: 1px solid #777;
+    border-bottom: 1px solid #777;
+    background: #fff;
+    color: #111;
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    font-size: 1.25em;
+    font-weight: bold;
+}
+
+.editor-cell.editor-definition {
+    background: #ecece8;
+    font-size: 0.55em;
+    padding: 0;
+    overflow: visible;
+}
+
+.editor-def-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-sizing: border-box;
+    padding: 1px 3px;
+}
+
+.editor-def-text.editor-def-text-1 {
+    height: 100%;
+}
+
+.editor-def-text.editor-def-text-2 {
+    height: 50%;
+}
+
+.editor-def-text.editor-def-text-3 {
+    height: 33.333%;
+}
+
+.editor-def-text:not(.editor-def-last) {
+    border-bottom: 1px solid #999;
+}
+
+.editor-def-arrow {
+    position: absolute;
+    z-index: 2;
+    font-size: 150%;
+    line-height: 1;
+}
+
+.editor-def-arrow-r {
+    left: calc(100% + 2px);
+}
+
+.editor-def-arrow-l {
+    right: calc(100% + 2px);
+}
+
+.editor-def-arrow-t {
+    bottom: calc(100% + 2px);
+    left: calc(50% - 0.35em);
+}
+
+.editor-def-arrow-b {
+    top: calc(100% + 2px);
+    left: calc(50% - 0.35em);
+}
+
+.editor-def-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #777;
+}
+
+.editor-cell.editor-selected {
+    box-shadow: inset 0 0 0 3px #d33;
+    z-index: 1;
+}
+
+.editor-border-r {
+    border-right-style: dashed !important;
+}
+
+.editor-border-l {
+    border-left-style: dashed !important;
+}
+
+.editor-border-t {
+    border-top-style: dashed !important;
+}
+
+.editor-border-b {
+    border-bottom-style: dashed !important;
+}
+
+.editor-properties {
+    box-sizing: border-box;
+    padding: 12px;
+    border: 1px solid #bbb;
+    background: #fafafa;
+}
+
+.editor-properties h3 {
+    margin-top: 0;
+}
+
+.editor-letter-properties {
+    margin-top: 12px;
+}
+
+.editor-letter-properties label,
+.editor-letter-properties fieldset label {
+    display: block;
+    margin: 6px 0;
+}
+
+.editor-letter-properties input[type="text"] {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 4px;
+    padding: 6px;
+}
+
+.editor-letter-properties fieldset {
+    margin-top: 12px;
+}
+
+.editor-definitions {
+    margin-top: 12px;
+    align-items: stretch;
+}
+
+.editor-definition-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(72px, 0.75fr) minmax(72px, 0.75fr) 28px;
+    gap: 4px;
+    width: 100%;
+}
+
+.editor-definition-row input,
+.editor-definition-row select {
+    min-width: 0;
+    padding: 5px;
+}
+
+.editor-output {
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 12px;
+    padding: 12px;
+    border: 1px solid #bbb;
+    background: #fafafa;
+}
+
+.editor-output label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.editor-output textarea {
+    width: 100%;
+    min-height: 180px;
+    box-sizing: border-box;
+    padding: 8px;
+    font-family: monospace;
+    direction: ltr;
+}
+
 @media (max-width: 640px) {
     * {
 		box-sizing: border-box;
@@ -342,6 +590,10 @@ button.general:disabled {
 
     #container {
         max-width: unset;
+    }
+
+    #container.editor-mode {
+        width: 100%;
     }
 
     .modal {
@@ -376,5 +628,27 @@ button.general:disabled {
 
     .def {
         font-size: 0.45em;
+    }
+
+    .editor-workspace {
+        display: block;
+    }
+
+    .editor-properties {
+        width: 100%;
+        margin-top: 12px;
+    }
+
+    .editor-sidebar {
+        width: 100%;
+        flex-basis: auto;
+    }
+
+    .editor-output {
+        width: 100%;
+    }
+
+    .editor-definition-row {
+        grid-template-columns: minmax(0, 1fr) minmax(72px, 0.75fr) minmax(72px, 0.75fr) 28px;
     }
 }
