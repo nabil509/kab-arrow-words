@@ -14,6 +14,7 @@ import Header from "./Component/Header";
 import App from "./Component/App";
 import GridEditor from "./Component/GridEditor";
 import DATA from "./data";
+import { t } from "./lang";
 
 import './app.css';
 
@@ -29,6 +30,9 @@ INDEX--; // Real array index.
 const root = createRoot(document.getElementById('container'));
 const isEditor = window.location.search.indexOf('editor=1') !== -1;
 
+document.title = t('app.title');
+document.querySelector('.footer').textContent = '© ' + t('app.footerRights') + ' 2023-' + new Date().getFullYear() + ', nabil509';
+
 document.getElementById('container').classList.toggle('editor-mode', isEditor);
 
 root.render(isEditor ?
@@ -37,5 +41,5 @@ root.render(isEditor ?
 
 const header = createRoot(document.getElementById('header'));
 header.render(isEditor ?
-    <span><h3>Amaẓrag n yiẓikiyen</h3></span> :
+    <span><h3>{t('header.editorTitle')}</h3></span> :
     <Header index={INDEX} max={DATA.length - 1} />);

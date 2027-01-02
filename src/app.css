@@ -560,6 +560,50 @@ button.general:disabled {
     font-weight: bold;
 }
 
+.editor-import {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid #bbb;
+    background: #fafafa;
+}
+
+.editor-import label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.editor-import textarea {
+    width: 100%;
+    min-height: 180px;
+    box-sizing: border-box;
+    padding: 8px;
+    font-family: monospace;
+    direction: ltr;
+}
+
+.editor-import-error {
+    margin-top: 6px;
+    color: #b00020;
+    font-size: 0.85em;
+}
+
+.editor-import-actions {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+.editor-import-actions button {
+    padding: 6px 9px;
+    border: 1px solid #566963;
+    background: #768d87;
+    color: #fff;
+    cursor: pointer;
+}
+
 .editor-output textarea {
     width: 100%;
     min-height: 180px;

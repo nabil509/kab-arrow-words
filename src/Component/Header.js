@@ -9,6 +9,7 @@
 import React from "react";
 import Dialog from "./Dialog";
 import Events from "../events";
+import { t } from "../lang";
 
 import previousIcon from "../img/previous.png";
 import nextIcon from "../img/next.png";
@@ -82,11 +83,11 @@ export default class Header extends React.Component {
 
     render() {
         const moveButtons = [{
-            label: 'Ih',
+            label: t('app.yes'),
             iconCls: 'tick',
             handler: this.handleMoveClick
         }, {
-            label: 'Ala',
+            label: t('app.no'),
             iconCls: 'cross',
             handler: () => this.setState({ confirmMove: false })
         }];
@@ -96,16 +97,16 @@ export default class Header extends React.Component {
 
         return (
             <span>
-                <a title="Ar deffir" onClick={this.handlePreviousClick}><img src={previousIcon} className={disablePreviousClassName} /></a>
-                <h3>AWALEN S TNECCABIN Ṭ° {this.state.current + 1}</h3>
-                <a title="Ar zdat" onClick={this.handleNextClick}><img src={nextIcon} className={disableNextClassName} /></a>
+                <a title={t('header.previous')} onClick={this.handlePreviousClick}><img src={previousIcon} className={disablePreviousClassName} /></a>
+                <h3>{t('header.title', { number: this.state.current + 1 })}</h3>
+                <a title={t('header.next')} onClick={this.handleNextClick}><img src={nextIcon} className={disableNextClassName} /></a>
 
                 <Dialog style={{ width: 400 }}
                         show={this.state.confirmMove}
-                        title="Beddel urar"
+                        title={t('header.changeGame')}
                         buttons={moveButtons}
                         onClose={() => this.setState({ confirmMove: false })}>
-                    D tidet tebɣiḍ ad tḥebseḍ urar-a akken ad tebduḍ wayeḍ?
+                    {t('header.changeConfirmation')}
                 </Dialog>
             </span>
         );

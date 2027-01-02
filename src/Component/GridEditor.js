@@ -8,6 +8,7 @@
 
 import React from "react";
 import { toUpper } from "../tools";
+import { t } from "../lang";
 
 const ARROWS = {
     r: "\u25BA",
@@ -20,17 +21,17 @@ const emptyGrid = (rows, cols) =>
     Array.from({ length: rows }, () => Array.from({ length: cols }, () => ({ type: "letter", letter: "", borders: [] })));
 
 const borderLabel = {
-    r: "Deg uyeffus",
-    l: "Deg uzelmaḍ",
-    t: "S ufella",
-    b: "S wadda"
+    r: t('editor.borderRight'),
+    l: t('editor.borderLeft'),
+    t: t('editor.borderTop'),
+    b: t('editor.borderBottom')
 };
 
 const arrowLabel = {
-    r: "Ɣer uyeffus",
-    l: "Ɣer uzelmaḍ",
-    t: "D asawen",
-    b: "D akessar"
+    r: t('editor.right'),
+    l: t('editor.left'),
+    t: t('editor.top'),
+    b: t('editor.bottom')
 };
 
 export default class GridEditor extends React.Component {
@@ -42,7 +43,10 @@ export default class GridEditor extends React.Component {
             rows: 12,
             cols: 8,
             selected: { row: 0, col: 0 },
-            exported: ""
+            exported: "",
+            showImport: false,
+            importText: "",
+            importError: ""
         };
 
         this.handleCellClick = this.handleCellClick.bind(this);
@@ -51,6 +55,8 @@ export default class GridEditor extends React.Component {
         this.handleDefinitionChange = this.handleDefinitionChange.bind(this);
         this.handleDefinitionPositionChange = this.handleDefinitionPositionChange.bind(this);
         this.handleDefinitionDirectionChange = this.handleDefinitionDirectionChange.bind(this);
+        this.handleImportTextChange = this.handleImportTextChange.bind(this);
+        this.loadImportedGrid = this.loadImportedGrid.bind(this);
     }
 
     selectedCell() {
@@ -225,6 +231,102 @@ export default class GridEditor extends React.Component {
         }));
     }
 
+    handleImportTextChange(e) {
+        this.setState({ importText: e.target.value, importError: "" });
+    }
+
+    parseImportedCell(value) {
+        if (typeof value !== "string") {
+            throw new Error(t('editor.invalidCell'));
+        }
+
+        if (value.startsWith("#")) {
+            const definitions = value.substring(1).split("|").filter(part => part).map(part => {
+                const separator = part.indexOf("\u00A4");
+                const text = separator === -1 ? part : part.substring(0, separator);
+                const directionInfo = separator === -1 ? "rr" : part.substring(separator + 1);
+                const position = ["r", "l", "t", "b"].includes(directionInfo.charAt(0)) ?
+                    directionInfo.charAt(0) : "r";
+                const direction = ["r", "l", "t", "b"].includes(directionInfo.charAt(1)) ?
+                    directionInfo.charAt(1) : "r";
+
+                return {
+                    text: toUpper(text),
+                    position: position,
+                    direction: direction
+                };
+            });
+
+            return {
+                type: "definition",
+                borders: [],
+                definitions: definitions.length ? definitions : [{ text: "", position: "r", direction: "r" }]
+            };
+        }
+
+        const separator = value.indexOf("\u00A4");
+        const letter = separator === -1 ? value : value.substring(0, separator);
+        const borderInfo = separator === -1 ? "" : value.substring(separator + 1);
+        const borders = Array.from(new Set(Array.from(borderInfo).filter(border =>
+            ["r", "l", "t", "b"].includes(border)
+        )));
+
+        return {
+            type: "letter",
+            letter: toUpper(letter).slice(-1),
+            borders: borders,
+            definitions: []
+        };
+    }
+
+    loadImportedGrid() {
+        try {
+            if (!this.state.importText) {
+                throw new Error(t('editor.emptyImportData'));
+            }
+
+            const parsed = JSON.parse(this.state.importText);
+            if (!Array.isArray(parsed) || parsed.length === 0) {
+                throw new Error(t('editor.invalidRows'));
+            }
+
+            const cols = parsed[0].length;
+            if (cols === 0 || parsed.some(row => !Array.isArray(row) || row.length !== cols)) {
+                throw new Error(t('editor.invalidColumns'));
+            }
+
+            const grid = parsed.map(row => row.map(cell => this.parseImportedCell(cell)));
+            grid.forEach((row, rowIndex) => row.forEach((cell, colIndex) => {
+                if (cell.type !== "letter") {
+                    return;
+                }
+
+                cell.borders = cell.borders.filter(border => {
+                    const neighbor = {
+                        r: [rowIndex, colIndex + 1],
+                        l: [rowIndex, colIndex - 1],
+                        t: [rowIndex - 1, colIndex],
+                        b: [rowIndex + 1, colIndex]
+                    }[border];
+                    const adjacent = grid[neighbor[0]] && grid[neighbor[0]][neighbor[1]];
+                    return Boolean(adjacent && adjacent.type === "letter");
+                });
+            }));
+
+            this.setState({
+                grid: grid,
+                rows: grid.length,
+                cols: cols,
+                selected: { row: 0, col: 0 },
+                exported: "",
+                showImport: false,
+                importError: ""
+            });
+        } catch (error) {
+            this.setState({ importError: error.message || t('editor.importError') });
+        }
+    }
+
     serializeCell(cell) {
         if (cell.type === "definition") {
             const definitions = (cell.definitions || []).filter(def => def.text.trim());
@@ -283,7 +385,7 @@ export default class GridEditor extends React.Component {
                         </span>
                     </span>
                 ) :
-                <span className="editor-def-empty">Tabadut</span>;
+                <span className="editor-def-empty">{t('editor.emptyDefinition')}</span>;
         } else {
             content = cell.letter || "";
         }
@@ -293,7 +395,7 @@ export default class GridEditor extends React.Component {
                     className={className}
                     key={col}
                     onClick={() => this.handleCellClick(row, col)}
-                    title={"Taxxamt " + (row + 1) + ":" + (col + 1)}>
+                    title={t('editor.cell', { row: row + 1, col: col + 1 })}>
                 {content}
             </button>
         );
@@ -304,20 +406,20 @@ export default class GridEditor extends React.Component {
 
         return (
             <div className="editor-properties">
-                <h3>Taxxamt {this.state.selected.row + 1}:{this.state.selected.col + 1}</h3>
+                <h3>{t('editor.cell', { row: this.state.selected.row + 1, col: this.state.selected.col + 1 })}</h3>
                 <div className="editor-type">
                     <button type="button"
                             className={cell.type === "letter" ? "active" : ""}
-                            onClick={() => this.setCellType("letter")}>D asekkil</button>
+                            onClick={() => this.setCellType("letter")}>{t('editor.letter')}</button>
                     <button type="button"
                             className={cell.type === "definition" ? "active" : ""}
-                            onClick={() => this.setCellType("definition")}>D tabadut</button>
+                            onClick={() => this.setCellType("definition")}>{t('editor.definition')}</button>
                 </div>
 
                 {cell.type === "letter" ?
                     <div className="editor-letter-properties">
                         <label>
-                            Asekkil
+                            {t('editor.letterInput')}
                             <input type="text"
                                    value={cell.letter || ""}
                                    onChange={this.handleLetterChange}
@@ -325,7 +427,7 @@ export default class GridEditor extends React.Component {
                                    autoComplete="off" />
                         </label>
                         <fieldset>
-                            <legend>Tilist</legend>
+                            <legend>{t('editor.borders')}</legend>
                             {Object.keys(borderLabel).map(border =>
                                 <label key={border}>
                                     <input type="checkbox"
@@ -343,27 +445,27 @@ export default class GridEditor extends React.Component {
                                 <input type="text"
                                        value={definition.text}
                                        onChange={e => this.handleDefinitionChange(index, e)}
-                                       placeholder="Tabadut" />
+                                       placeholder={t('editor.emptyDefinition')} />
                                 <select value={definition.position}
                                         onChange={e => this.handleDefinitionPositionChange(index, e)}
-                                        title="Amkan n uneccab">
+                                        title={t('editor.definitionPosition')}>
                                     {Object.keys(arrowLabel).map(position =>
                                         <option value={position} key={position}>{borderLabel[position]}</option>
                                     )}
                                 </select>
                                 <select value={definition.direction}
                                         onChange={e => this.handleDefinitionDirectionChange(index, e)}
-                                        title="Awehhi n uneccab">
+                                        title={t('editor.definitionDirection')}>
                                     {Object.keys(ARROWS).map(direction =>
                                         <option value={direction} key={direction}>{ARROWS[direction]} {arrowLabel[direction]}</option>
                                     )}
                                 </select>
                                 <button type="button"
                                         onClick={() => this.removeDefinition(index)}
-                                        title="Kkes tabadut">-</button>
+                                        title={t('editor.removeDefinition')}>-</button>
                             </div>
                         )}
-                        <button type="button" onClick={() => this.addDefinition()} title="Rnu tabadut">+</button>
+                        <button type="button" onClick={() => this.addDefinition()} title={t('editor.addDefinition')}>+</button>
                     </div>
                 }
             </div>
@@ -374,23 +476,46 @@ export default class GridEditor extends React.Component {
         return (
             <div className="grid-editor">
                 <div className="editor-toolbar">
-                    <button type="button" onClick={() => this.resizeGrid(1, 0)}>Rnu azarig</button>
-                    <button type="button" onClick={() => this.resizeGrid(-1, 0)}>Kkes azarig</button>
-                    <button type="button" onClick={() => this.resizeGrid(0, 1)}>Rnu tigejdit</button>
-                    <button type="button" onClick={() => this.resizeGrid(0, -1)}>Kkes tigejdit</button>
-                    <button type="button" onClick={() => this.clearGrid()}>Sfeḍ kullec</button>
-                    <button type="button" className="editor-export" onClick={() => this.serializeGrid()}>Sirew</button>
+                    <button type="button"
+                            onClick={() => this.setState({ showImport: !this.state.showImport, importError: "" })}>
+                        {t('editor.loadGrid')}
+                    </button>
+                    <button type="button" onClick={() => this.resizeGrid(1, 0)}>{t('editor.addRow')}</button>
+                    <button type="button" onClick={() => this.resizeGrid(-1, 0)}>{t('editor.removeRow')}</button>
+                    <button type="button" onClick={() => this.resizeGrid(0, 1)}>{t('editor.addColumn')}</button>
+                    <button type="button" onClick={() => this.resizeGrid(0, -1)}>{t('editor.removeColumn')}</button>
+                    <button type="button" onClick={() => this.clearGrid()}>{t('editor.clear')}</button>
+                    <button type="button" className="editor-export" onClick={() => this.serializeGrid()}>{t('editor.export')}</button>
                     <span>{this.state.rows} x {this.state.cols}</span>
                 </div>
 
                 <div className="editor-workspace">
                     <div className="editor-sidebar">
+                        {this.state.showImport &&
+                            <div className="editor-import">
+                                <label htmlFor="grid-import">{t('editor.importTitle')}</label>
+                                <textarea id="grid-import"
+                                          value={this.state.importText}
+                                          onChange={this.handleImportTextChange}
+                                          placeholder={t('editor.importPlaceholder')} />
+                                {this.state.importError &&
+                                    <div className="editor-import-error">{this.state.importError}</div>
+                                }
+                                <div className="editor-import-actions">
+                                    <button type="button" onClick={this.loadImportedGrid}>{t('editor.import')}</button>
+                                    <button type="button"
+                                            onClick={() => this.setState({ showImport: false, importError: "" })}>
+                                        {t('editor.cancel')}
+                                    </button>
+                                </div>
+                            </div>
+                        }
                         {this.renderSelectedEditor()}
                         {this.state.exported &&
                             <div className="editor-output">
-                                <label htmlFor="grid-output">Tifrat n DATA.js</label>
+                                <label htmlFor="grid-output">{t('editor.exportTitle')}</label>
                                 <textarea id="grid-output" value={this.state.exported} readOnly />
-                                <button type="button" onClick={() => this.copyOutput()}>Nɣel</button>
+                                <button type="button" onClick={() => this.copyOutput()}>{t('editor.copy')}</button>
                             </div>
                         }
                     </div>

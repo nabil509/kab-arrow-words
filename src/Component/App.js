@@ -12,6 +12,7 @@ import Dialog from "./Dialog";
 
 import { formatUserTime } from "../tools";
 import Events from "../events";
+import { get, t } from "../lang";
 
 class App extends React.Component {
     constructor(props) {
@@ -96,33 +97,33 @@ class App extends React.Component {
 
     render() {
         const helpButtons = [{
-            label: 'Mdel',
+            label: t('app.close'),
             iconCls: 'cross',
             handler: () => this.setState({ showHelp: false })
         }];
 
         const checkButtons = [{
-            label: 'Mdel',
+            label: t('app.close'),
             iconCls: 'cross',
             handler: () => this.setState({ showResult: false })
         }];
 
         const solveButtons = [{
-            label: 'Ih',
+            label: t('app.yes'),
             iconCls: 'tick',
             handler: this.handleSolveClick
         }, {
-            label: 'Ala',
+            label: t('app.no'),
             iconCls: 'cross',
             handler: () => this.setState({ confirmSolve: false })
         }];
 
         const resetButtons = [{
-            label: 'Ih',
+            label: t('app.yes'),
             iconCls: 'tick',
             handler: this.handleResetClick
         }, {
-            label: 'Ala',
+            label: t('app.no'),
             iconCls: 'cross',
             handler: () => this.setState({ confirmReset: false })
         }];
@@ -131,24 +132,23 @@ class App extends React.Component {
             <div className="app">
                 <div className="actions">
                     <button className="general" onClick={ () => this.setState({ showHelp: true }) }>
-                        <span className="icon help">Tallalt</span>
+                        <span className="icon help">{t('app.help')}</span>
                     </button>
                     <Dialog show={this.state.showHelp}
-                            title="Tallalt"
+                            title={t('app.help')}
                             buttons={helpButtons}
                             onClose={ () => this.setState({ showHelp: false }) }>
-                        <p>Tibuda n wawalen ara d-tafeḍ deg wurar-a, ttunefkent-d deg texxamin yesɛan tineccabin.
-                        Awalen ilaq ad ttwarun seg uzelmaḍ ar uyeffus neɣ seg usawen ar ukessar ɣas ma tella
-                        tneccabt-nsen twehha ɣer tama tanmeglant.</p>
+                        <p>{t('app.helpIntro')}</p>
                         <ul>
-                            <li>Tekki ɣef texxamin tilmawin akken ad taruḍ asekkil i tebɣiḍ. Tzemreḍ ad tselḥuḍ ger texxamin s teqfilin n tnila n unasiw. Sseqdec tiqfilin "←" d "Suppr" ma tebɣiḍ ad tsefḍeḍ isekkilen.</li>
-                            <li>Mi tfukkeḍ urar, tekki ɣef "Senqed" ad twaliḍ ma tufiḍ-d akk awalen.</li>
-                            <li>Tzemreḍ ad twaliḍ tifrat melmi i tebɣiḍ s teqfilt "Tifrat" (dacu kan eǧǧ-itt i taggara mi ara yebdu yettfuṛu wallaɣ).</li>
-                            <li>Tzemreḍ ad talseḍ i wurar melmi i tebɣiḍ s teqfilt "Sfeḍ". Ɣur-k(m), ayen akk i turiḍ ad iṛuḥ!</li>
-                            <li>Ma ixuṣṣ-ik(ikem) unasiw, aru akka: E + &bull; = Ɛ / C + &bull; = Č / D + &bull; = Ḍ / G + &bull; = Ǧ / H + &bull; = Ḥ / Q + &bull; = Ɣ / R + &bull; = Ṛ / S + &bull; = Ṣ / Z + &bull; = Ẓ. Urar kan!</li>
-                            <li>Inegzumen n wakud i nesseqdec: "s" d isragen neɣ d tisaɛtin, "d" d tisdidin neɣ ddqayeq, "n" d tasinin neɣ d isugunden.</li>
+                            {get('app.helpSteps').map((step, index) => <li key={index}>{step}</li>)}
                         </ul>
-                        <p>Ma temlaleḍ-d kra n tuccḍa neɣ tebɣiḍ ad aɣ-d-tazneḍ isumar, aru-yaɣ-d tamawt deg GitHub seg yiccer <a href="https://github.com/nabil509/kab-arrow-words/issues" target="_blank">Issues</a> n usenfaṛ neɣ aru-yaɣ-d ɣer "nabil509 at gmail dot com". Atan wurar ɣur-k(m)!</p>
+                        <p>
+                            {t('app.helpFooterBefore')}
+                            <a href="https://github.com/nabil509/kab-arrow-words/issues" target="_blank" rel="noopener noreferrer">
+                                {t('app.helpFooterLink')}
+                            </a>
+                            {t('app.helpFooterAfter')}
+                        </p>
                     </Dialog>
 
                     <Chrono ref={this.chronoElement} />
@@ -156,18 +156,18 @@ class App extends React.Component {
                     <button className="general"
                             onClick={this.handleCheckClick}
                             disabled={this.state.status === GridSatuses.solved}>
-                        <span className="icon tick">Senqed</span>
+                        <span className="icon tick">{t('app.check')}</span>
                     </button>
                     <Dialog style={{ width: 400 }}
                             show={this.state.showResult}
-                            title="Asenqed"
+                            title={t('app.checkDialogTitle')}
                             buttons={checkButtons}
                             onClose={ () => this.setState({ showResult: false }) }>
                         <p>
                             {
                                 this.state.status === GridSatuses.solved ?
-                                "Tufiḍ-d kullec, igerrez! Tefriḍ-tt deg " + formatUserTime(this.chronoElement.current.state.time) + "." :
-                                "Mazal ur d-tufiḍ ara kullec. Aha rnu kra uxemmem, afud!"
+                                t('app.checkSuccess', { time: formatUserTime(this.chronoElement.current.state.time) }) :
+                                t('app.checkFailed')
                             }
                         </p>
                     </Dialog>
@@ -175,28 +175,28 @@ class App extends React.Component {
                     <button className="general"
                             onClick={ () => this.setState({ confirmSolve: true }) }
                             disabled={this.state.status === GridSatuses.solved}>
-                        <span className="icon wand">Tifrat</span>
+                        <span className="icon wand">{t('app.solve')}</span>
                     </button>
                     <Dialog style={{ width: 400 }}
                             show={this.state.confirmSolve}
-                            title="Tifrat"
+                            title={t('app.solveDialogTitle')}
                             buttons={solveButtons}
                             onClose={() => this.setState({ confirmSolve: false })}>
-                        Dayen yakan tebɣiḍ ad twaliḍ tifrat?
+                        {t('app.solveConfirmation')}
                     </Dialog>
 
                     <button className="general"
                             onClick={() => this.setState({ confirmReset: true })}
                             disabled={this.state.status === GridSatuses.initial}>
-                        <span className="icon arrow-undo">Sfeḍ</span>
+                        <span className="icon arrow-undo">{t('app.reset')}</span>
                     </button>
 
                     <Dialog style={{ width: 400 }}
                             show={this.state.confirmReset}
-                            title="Asfaḍ"
+                            title={t('app.resetDialogTitle')}
                             buttons={resetButtons}
                             onClose={() => this.setState({ confirmReset: false })}>
-                        D tidet tebɣiḍ ad tsefḍeḍ akk ayen i turiḍ?
+                        {t('app.resetConfirmation')}
                     </Dialog>
                 </div>
 
